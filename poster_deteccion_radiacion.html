@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detección de Radiación, Sondeo e Identificación de Radionúclidos</title>
+    <!-- MathJax 3 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-poster: #ffffff;
+            --primary: #0f172a;
+            --accent-blue: #2563eb;
+            --accent-blue-light: #eff6ff;
+            --accent-amber: #d97706;
+            --accent-amber-light: #fffbeb;
+            --accent-emerald: #059669;
+            --accent-emerald-light: #ecfdf5;
+            --accent-rose: #e11d48;
+            --accent-rose-light: #fff1f2;
+            --accent-slate: #334155;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border-subtle: #cbd5e1;
+        }
+
+        @page {
+            size: A3 landscape;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            line-height: 1.46;
+        }
+
+        .poster-container {
+            max-width: 1540px;
+            margin: 0 auto;
+            background: var(--bg-poster);
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Encabezado */
+        .poster-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #78350f 100%);
+            color: white;
+            padding: 24px 36px;
+            text-align: center;
+            border-bottom: 5px solid #f59e0b;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+            border: 1px solid #f59e0b;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .poster-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .poster-header p {
+            margin: 0 auto;
+            max-width: 940px;
+            font-size: 1.02rem;
+            color: #e2e8f0;
+        }
+
+        /* Grid Principal de 3 Columnas */
+        .poster-grid {
+            display: grid;
+            grid-template-columns: 1.02fr 0.98fr 1.25fr;
+            gap: 18px;
+            padding: 18px 20px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 1220px) {
+            .poster-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* Tarjetas */
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 15px 17px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .card.blue {
+            border-top: 5px solid var(--accent-blue);
+            background-color: #fafcff;
+        }
+
+        .card.amber {
+            border-top: 5px solid var(--accent-amber);
+            background-color: #fffdf7;
+        }
+
+        .card.emerald {
+            border-top: 5px solid var(--accent-emerald);
+            background-color: #f7fdfb;
+        }
+
+        .card.rose {
+            border-top: 5px solid var(--accent-rose);
+            background-color: #fffafb;
+        }
+
+        .card.dark-border {
+            border-top: 5px solid #1e293b;
+            background-color: #f8fafc;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 9px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 6px;
+        }
+
+        .section-tag {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 0.76rem;
+            padding: 3px 9px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .card.blue .section-tag { background: var(--accent-blue); }
+        .card.amber .section-tag { background: var(--accent-amber); }
+        .card.emerald .section-tag { background: var(--accent-emerald); }
+        .card.rose .section-tag { background: var(--accent-rose); }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .card p {
+            margin: 6px 0;
+            font-size: 0.91rem;
+        }
+
+        .math-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 8px 11px;
+            margin: 8px 0;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .card.amber .math-box { border-left-color: var(--accent-amber); }
+        .card.emerald .math-box { border-left-color: var(--accent-emerald); }
+        .card.rose .math-box { border-left-color: var(--accent-rose); }
+
+        .compact-list {
+            margin: 6px 0 0 0;
+            padding-left: 18px;
+            font-size: 0.89rem;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .step-cards {
+            list-style: none;
+            padding: 0;
+            margin: 6px 0 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .step-cards li {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: 0.89rem;
+        }
+
+        .step-cards li strong {
+            color: var(--primary);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 0.81rem;
+            background: #ffffff;
+        }
+
+        .ref-table th, .ref-table td {
+            border: 1px solid #cbd5e1;
+            padding: 5px 7px;
+            text-align: center;
+        }
+
+        .ref-table th {
+            background: #f1f5f9;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* =========================================================
+           COLUMNA 3: SIMULADOR VISTA DE ÁGUILA + PANTALLA IDENTIFINDER
+           ========================================================= */
+        .sim-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 10px;
+        }
+
+        .sim-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 7px 10px;
+        }
+
+        .btn-action {
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 11px;
+            font-size: 0.81rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.15s;
+        }
+
+        .btn-action:hover {
+            background: #1e293b;
+        }
+
+        .btn-action.secondary {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-action.secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .drag-hint {
+            font-size: 0.79rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Contenedor unido: Mapa cenital arriba + Pantalla detector abajo */
+        .detector-unit {
+            display: flex;
+            flex-direction: column;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #1e293b;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+            background: #0f172a;
+        }
+
+        .arena-wrap {
+            position: relative;
+            background: #e2e8f0;
+            width: 100%;
+            line-height: 0;
+        }
+
+        svg#topdown-arena {
+            width: 100%;
+            height: auto;
+            display: block;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #detector-handle {
+            cursor: grab;
+        }
+
+        #detector-handle:active {
+            cursor: grabbing;
+        }
+
+        /* Pantalla estilo identiFINDER justo debajo de la ventana de simulación */
+        .riid-bezel {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-top: 4px solid #f59e0b;
+            padding: 11px 13px 13px 13px;
+            color: #f8fafc;
+        }
+
+        .riid-brand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 7px;
+            font-size: 0.75rem;
+            letter-spacing: 0.6px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .riid-brand-name {
+            color: #fbbf24;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.84rem;
+        }
+
+        .led-indicator {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        .riid-lcd {
+            background: #07111e;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+        }
+
+        .lcd-top-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: #0f291e;
+            color: #4ade80;
+            border: 1px solid #166534;
+        }
+
+        .lcd-top-status.alarm {
+            background: #3b2306;
+            color: #fbbf24;
+            border-color: #b45309;
+        }
+
+        .lcd-top-status.identifying {
+            background: #0c2d48;
+            color: #38bdf8;
+            border-color: #0284c7;
+        }
+
+        .lcd-top-status.identified {
+            background: #3f0d19;
+            color: #fda4af;
+            border-color: #e11d48;
+        }
+
+        .lcd-main-row {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .dose-readout-box {
+            background: #0b192c;
+            border: 1px solid #1e3a5f;
+            border-radius: 6px;
+            padding: 7px 9px;
+        }
+
+        .dose-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        .dose-number {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #38bdf8;
+            line-height: 1.15;
+            letter-spacing: -0.5px;
+        }
+
+        .dose-unit {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .cps-sub {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* Sugerencia de dirección y gradiente */
+        .direction-box {
+            background: #0b192c;
+            border: 1px solid #1e3a5f;
+            border-radius: 6px;
+            padding: 7px 9px;
+            text-align: center;
+        }
+
+        .dir-title {
+            font-size: 0.69rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .dir-arrow-display {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fbbf24;
+            line-height: 1.1;
+        }
+
+        .dir-hint-text {
+            font-size: 0.72rem;
+            color: #e2e8f0;
+            margin-top: 3px;
+            line-height: 1.2;
+        }
+
+        /* Barra logarítmica de tasa de dosis */
+        .dose-bar-track {
+            width: 100%;
+            height: 10px;
+            background: #1e293b;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid #334155;
+        }
+
+        .dose-bar-fill {
+            height: 100%;
+            width: 8%;
+            background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);
+            transition: width 0.1s ease-out;
+        }
+
+        /* Panel inferior dentro de la LCD: Historial o Animación de Identificación */
+        .lcd-bottom-panel {
+            margin-top: 8px;
+            background: #0b192c;
+            border: 1px solid #1e3a5f;
+            border-radius: 6px;
+            padding: 7px 9px;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .id-progress-wrap {
+            width: 100%;
+        }
+
+        .id-progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #38bdf8;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .id-progress-track {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .id-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #4ade80);
+            transition: width 0.08s linear;
+        }
+
+        .nuclide-result-card {
+            background: linear-gradient(135deg, #4c0519 0%, #1e1b4b 100%);
+            border: 1.5px solid #fb7185;
+            border-radius: 6px;
+            padding: 7px 10px;
+            animation: pulseGlow 1.6s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            from { box-shadow: 0 0 4px rgba(244, 63, 94, 0.35); }
+            to { box-shadow: 0 0 12px rgba(244, 63, 94, 0.75); }
+        }
+
+        .nuclide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(251, 113, 133, 0.35);
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+        }
+
+        .nuclide-symbol {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .nuclide-conf {
+            background: #e11d48;
+            color: #ffffff;
+            font-size: 0.72rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .nuclide-meta {
+            font-size: 0.73rem;
+            color: #e2e8f0;
+            line-height: 1.35;
+        }
+
+        /* Pie de página */
+        .poster-footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 12px 28px;
+            font-size: 0.87rem;
+            border-top: 3px solid #1e293b;
+        }
+
+        .poster-footer strong {
+            color: #ffffff;
+        }
+
+        /* =========================================================
+           CALIBRACIÓN AUTOMÁTICA PARA IMPRESIÓN EN 1 HOJA A3
+           ========================================================= */
+        @media print {
+            @page {
+                size: A3 landscape;
+                margin: 0;
+            }
+
+            html, body {
+                width: 420mm !important;
+                height: 297mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: hidden !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .poster-container {
+                position: absolute !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 1540px !important;
+                max-width: none !important;
+                height: auto !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                transform-origin: top left !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            .poster-grid {
+                grid-template-columns: 1.02fr 0.98fr 1.25fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="poster-container">
+    <!-- ENCABEZADO -->
+    <header class="poster-header">
+        <div class="badge">Divulgación Científica • Física de las Radiaciones</div>
+        <h1>Detección de Radiación, Sondeo e Identificación de Radionúclidos</h1>
+        <p>Fundamentos físicos de la interacción radiación-materia, localización por gradiente de dosis y espectrometría gamma portátil.</p>
+    </header>
+
+    <!-- CUERPO DE 3 COLUMNAS -->
+    <div class="poster-grid">
+
+        <!-- =========================================================
+             COLUMNA 1: MARCO TEÓRICO
+             ========================================================= -->
+        <div class="column">
+            <div class="card blue">
+                <div class="section-header">
+                    <span class="section-tag">1. Detección</span>
+                    <h2 class="section-title">Interacción Radiación-Materia</h2>
+                </div>
+                <p>Los detectores portátiles de centelleo (como $\text{NaI(Tl)}$, $\text{CeBr}_3$ o $\text{LaBr}_3$) convierten la energía depositada por fotones $\gamma$ en pulsos luminosos captados por un fotosensor. Predominan tres procesos físicos:</p>
+                <ul class="compact-list">
+                    <li><strong>Efecto Fotoeléctrico ($\sigma_{\text{pe}} \propto Z^n / E_\gamma^{3.5}$):</strong> Absorción total del fotón; origina el <em>fotopico</em> característico del radionúclido.</li>
+                    <li><strong>Dispersión Compton:</strong> Transferencia parcial de energía a un electrón; genera el continuo de fondo por debajo del borde Compton.</li>
+                    <li><strong>Creación de Pares ($E_\gamma > 1.022\,\text{MeV}$):</strong> Conversión en un par $e^- e^+$ en el campo coulombiano nuclear.</li>
+                </ul>
+            </div>
+
+            <div class="card amber">
+                <div class="section-header">
+                    <span class="section-tag">2. Sondeo</span>
+                    <h2 class="section-title">Ubicación con Equipo Personal</h2>
+                </div>
+                <p>Para una fuente puntual isotrópica de actividad $A$ y constante específica de tasa de dosis $\Gamma$, la <strong>tasa de equivalente de dosis ambiental</strong> $\dot{H}^*(10)$ obedece la ley del inverso del cuadrado con atenuación atmosférica:</p>
+                <div class="math-box">
+                    $$\dot{H}^*(10)(r) = \dot{H}_{\text{fondo}} + \frac{\Gamma \, A}{r^2} \, e^{-\mu_{\text{aire}} r}$$
+                </div>
+                <p>Durante el <strong>sondeo radiométrico</strong>, el operador realiza un barrido sistemático observando el gradiente espacial $\nabla \dot{H}^*(10)$ y el aumento abrupto ($\propto 1/r^2$) sobre el fondo natural ($\dot{H}_{\text{fondo}} \approx 0.10\,\mu\text{Sv/h}$) para acotar el <em>punto caliente</em> (<em>hotspot</em>).</p>
+            </div>
+
+            <div class="card emerald" style="flex: 1;">
+                <div class="section-header">
+                    <span class="section-tag">3. Espectrometría</span>
+                    <h2 class="section-title">Identificación de Radionúclidos</h2>
+                </div>
+                <p>Un <strong>Analizador Multicanal (MCA)</strong> clasifica cada pulso según su amplitud, construyendo un histograma de cuentas frente a energía calibrado mediante:</p>
+                <div class="math-box">
+                    $$E_\gamma(\text{keV}) = a_0 + a_1 \cdot C + a_2 \cdot C^2$$
+                </div>
+                <p>El algoritmo de identificación deconvoluciona los fotopicos gaussianos (resolución $\text{FWHM}/E_\gamma$) y los coteja con bibliotecas nucleares. El <strong>Cesio-132 ($^{132}\text{Cs}$, $T_{1/2} = 6.48\,\text{d}$)</strong> decae por captura electrónica / $\beta^+$ hacia $^{132}\text{Xe}$ emitiendo una línea gamma principal diagnóstica a <strong>$667.7\,\text{keV}$</strong> ($I_\gamma = 97.6\%$).</p>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             COLUMNA 2: DETALLES Y OBJETIVOS DE LA SIMULACIÓN
+             ========================================================= -->
+        <div class="column">
+            <div class="card dark-border">
+                <div class="section-header">
+                    <span class="section-tag">Instrumentación</span>
+                    <h2 class="section-title">Detector Tipo identiFINDER (RIID)</h2>
+                </div>
+                <p>La simulación modela un identificador portátil de radioisótopos (<strong>RIID</strong>, serie <em>identiFINDER</em>) que integra un cristal centelleador $\gamma$ de alta sensibilidad con un tubo Geiger-Müller compensado para altos campos:</p>
+                <ul class="step-cards">
+                    <li>
+                        <strong>Modo Búsqueda / Sondeo (Finder Mode):</strong>
+                        Integra la tasa de dosis cada $0.1\,\text{s}$, muestra la barra logarítmica de intensidad y evalúa el gradiente direccional para guiar al operador hacia la fuente oculta.
+                    </li>
+                    <li>
+                        <strong>Modo Identificación (ID Mode):</strong>
+                        Al posicionarse sobre el máximo de dosis, acumula el espectro $\gamma$ en tiempo real, resuelve el fotopico de $667.7\,\text{keV}$ y despliega la ficha isotópica de la muestra.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card rose" style="flex: 1;">
+                <div class="section-header">
+                    <span class="section-tag">Objetivos</span>
+                    <h2 class="section-title">Metas de la Práctica Simulada</h2>
+                </div>
+                <ul class="step-cards">
+                    <li>
+                        <strong>1. Localización en vista de águila:</strong>
+                        Explorar un recinto visto desde plano cenital donde se oculta aleatoriamente una fuente de <strong>$^{132}\text{Cs}$</strong>, arrastrando el detector con el ratón.
+                    </li>
+                    <li>
+                        <strong>2. Seguimiento del gradiente de dosis:</strong>
+                        Interpretar tanto la lectura numérica ($\mu\text{Sv/h}$) como el vector indicador de dirección y la tendencia ($\Delta \dot{D}$) para converger rápidamente al foco emisor.
+                    </li>
+                    <li>
+                        <strong>3. Confirmación espectroscópica:</strong>
+                        Mantener el sensor sobre la fuente hasta completar la animación de adquisición espectral e identificar sin ambigüedad el radionúclido <strong>Cs-132</strong>.
+                    </li>
+                </ul>
+
+                <table class="ref-table">
+                    <thead>
+                        <tr>
+                            <th>Régimen Operativo</th>
+                            <th>Tasa de Dosis</th>
+                            <th>Respuesta del Equipo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Fondo Natural</td>
+                            <td>$0.09 - 0.25\,\mu\text{Sv/h}$</td>
+                            <td>Sondeo normal (Verde)</td>
+                        </tr>
+                        <tr>
+                            <td>Proximidad / Alarma</td>
+                            <td>$0.26 - 4.50\,\mu\text{Sv/h}$</td>
+                            <td>Gradiente activo (Ámbar)</td>
+                        </tr>
+                        <tr>
+                            <td>Sobre Fuente ($r \le r_{\text{ID}}$)</td>
+                            <td>$&gt; 4.50\,\mu\text{Sv/h}$</td>
+                            <td>Adquisición e ID $^{132}\text{Cs}$</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             COLUMNA 3: SIMULACIÓN INTERACTIVA + PANTALLA IDENTIFINDER
+             ========================================================= -->
+        <div class="column">
+            <div class="card amber sim-card">
+                <div class="section-header" style="margin-bottom: 2px;">
+                    <span class="section-tag">Simulador Interactivo</span>
+                    <h2 class="section-title">Búsqueda Cenital e Identificación de $^{132}\text{Cs}$</h2>
+                </div>
+
+                <!-- Barra superior de acciones -->
+                <div class="sim-toolbar">
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button class="btn-action" onclick="resetSimulation()">🎲 Nueva Fuente Aleatoria</button>
+                        <button class="btn-action secondary" id="btn-toggle-peek" onclick="togglePeek()">👁️ Mostrar Fuente</button>
+                    </div>
+                    <span class="drag-hint">🖱️ Arrastra el detector en el mapa</span>
+                </div>
+
+                <!-- Unidad integrada: Vista de águila + Pantalla del detector abajo -->
+                <div class="detector-unit">
+                    <!-- Lienzo Vista de Águila -->
+                    <div class="arena-wrap">
+                        <svg id="topdown-arena" viewBox="0 0 440 250">
+                            <defs>
+                                <pattern id="floor-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+                                    <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                                </pattern>
+                                <radialGradient id="hotspot-glow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.65"/>
+                                    <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.25"/>
+                                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+
+                            <!-- Suelo del recinto visto desde arriba (Vista de Águila) -->
+                            <rect x="0" y="0" width="440" height="250" fill="#f1f5f9"/>
+                            <rect x="0" y="0" width="440" height="250" fill="url(#floor-grid)"/>
+
+                            <!-- Muros perimetrales -->
+                            <rect x="4" y="4" width="432" height="242" fill="none" stroke="#475569" stroke-width="5"/>
+                            <text x="14" y="20" font-size="10" font-weight="bold" fill="#475569" font-family="sans-serif">VISTA DE ÁGUILA • RECINTO DE INSPECCIÓN (6.0 m × 3.4 m)</text>
+
+                            <!-- Mobiliario / Cajas vistas desde arriba (obstáculos visuales) -->
+                            <g opacity="0.82">
+                                <!-- Palé superior izquierdo -->
+                                <rect x="48" y="38" width="54" height="38" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <line x1="48" y1="50" x2="102" y2="50" stroke="#94a3b8" stroke-width="1"/>
+                                <line x1="48" y1="64" x2="102" y2="64" stroke="#94a3b8" stroke-width="1"/>
+
+                                <!-- Contenedor central -->
+                                <rect x="195" y="96" width="46" height="46" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <circle cx="218" cy="119" r="14" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+
+                                <!-- Estantería derecha -->
+                                <rect x="336" y="42" width="56" height="42" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <line x1="364" y1="42" x2="364" y2="84" stroke="#94a3b8" stroke-width="1"/>
+
+                                <!-- Bidones inferiores -->
+                                <circle cx="115" cy="196" r="16" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <circle cx="154" cy="202" r="16" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                                <rect x="305" y="176" width="68" height="36" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                            </g>
+
+                            <!-- Fuente Oculta de Cesio-132 (oculta hasta que se encuentra o se activa vista previa) -->
+                            <g id="hidden-source-group" transform="translate(320, 75)" opacity="0">
+                                <circle cx="0" cy="0" r="36" fill="url(#hotspot-glow)"/>
+                                <circle cx="0" cy="0" r="13" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                                <circle cx="0" cy="0" r="3" fill="#0f172a"/>
+                                <text x="0" y="25" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#be123c" font-family="sans-serif">Cs-132</text>
+                            </g>
+
+                            <!-- Rastro sutil de trayectoria del detector -->
+                            <polyline id="search-trail" points="" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.65"/>
+
+                            <!-- Detector Portátil identiFINDER arrastrable (Vista superior) -->
+                            <g id="detector-handle" transform="translate(65, 195)">
+                                <!-- Halo sensor -->
+                                <circle id="sensor-halo" cx="0" cy="0" r="28" fill="#38bdf8" fill-opacity="0.14" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3,2"/>
+                                <!-- Cuerpo del instrumento -->
+                                <rect x="-13" y="-20" width="26" height="40" rx="6" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>
+                                <!-- Punta del cristal centelleador -->
+                                <rect x="-9" y="-24" width="18" height="7" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+                                <!-- Mini pantalla superior del equipo -->
+                                <rect x="-8" y="-11" width="16" height="14" rx="2" fill="#0f172a"/>
+                                <circle id="top-led" cx="0" cy="11" r="3" fill="#22c55e"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- PANTALLA DEL DETECTOR JUSTO DEBAJO DE LA VENTANA DE SIMULACIÓN -->
+                    <div class="riid-bezel">
+                        <div class="riid-brand-bar">
+                            <span><span class="led-indicator" id="bezel-led"></span><span class="riid-brand-name">identiFINDER® R400</span> • RIID</span>
+                            <span id="dist-telemetry">SONDEO ACTIVO</span>
+                        </div>
+
+                        <div class="riid-lcd">
+                            <!-- Barra de estado superior -->
+                            <div id="lcd-status-bar" class="lcd-top-status">
+                                <span id="lcd-mode-text">MODO BÚSQUEDA • FONDO NORMAL</span>
+                                <span id="lcd-trend-badge">● ESTABLE</span>
+                            </div>
+
+                            <!-- Lectura principal de Dosis + Sugerencia de Dirección -->
+                            <div class="lcd-main-row">
+                                <div class="dose-readout-box">
+                                    <span class="dose-label">Tasa de Dosis $\dot{H}^*(10)$</span>
+                                    <div>
+                                        <span class="dose-number" id="dose-val">0.11</span>
+                                        <span class="dose-unit" id="dose-unit">µSv/h</span>
+                                    </div>
+                                    <div class="cps-sub" id="cps-val">Conteo: 38 cps | Máx: 0.11</div>
+                                </div>
+
+                                <div class="direction-box">
+                                    <span class="dir-title">Guía de Búsqueda</span>
+                                    <div class="dir-arrow-display" id="dir-arrow">🧭 ↗</div>
+                                    <div class="dir-hint-text" id="dir-hint">Explora hacia el Noreste</div>
+                                </div>
+                            </div>
+
+                            <!-- Barra de intensidad logarítmica -->
+                            <div class="dose-bar-track">
+                                <div class="dose-bar-fill" id="dose-bar"></div>
+                            </div>
+
+                            <!-- Área dinámica inferior: Historial en Sondeo / Animación de Identificación -->
+                            <div class="lcd-bottom-panel" id="lcd-bottom-area">
+                                <!-- Vista por defecto: historial de tasa de dosis -->
+                                <div id="view-search-history">
+                                    <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:#94a3b8; margin-bottom:3px;">
+                                        <span>PERFIL DE DOSIS (ÚLTIMAS LECTURAS)</span>
+                                        <span id="gradient-readout">Gradiente: Bajo</span>
+                                    </div>
+                                    <svg id="sparkline-svg" viewBox="0 0 360 44" style="width:100%; height:44px; display:block; background:#07111e; border-radius:4px; border:1px solid #1e293b;">
+                                        <polyline id="sparkline-poly" points="" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Vista durante Animación de Identificación -->
+                                <div id="view-id-animation" style="display:none;" class="id-progress-wrap">
+                                    <div class="id-progress-header">
+                                        <span>🔬 ADQUIRIENDO ESPECTRO GAMMA...</span>
+                                        <span id="id-pct-text">0%</span>
+                                    </div>
+                                    <div class="id-progress-track">
+                                        <div class="id-progress-fill" id="id-progress-bar"></div>
+                                    </div>
+                                    <svg id="spectrum-svg" viewBox="0 0 360 46" style="width:100%; height:46px; display:block; background:#07111e; border-radius:4px; border:1px solid #1e293b;">
+                                        <line x1="0" y1="40" x2="360" y2="40" stroke="#334155" stroke-width="1"/>
+                                        <line x1="240" y1="4" x2="240" y2="40" stroke="#f59e0b" stroke-width="1" stroke-dasharray="2,2"/>
+                                        <text x="244" y="13" font-size="8.5" fill="#fbbf24" font-family="monospace">667.7 keV</text>
+                                        <path id="spectrum-path" d="" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="1.6"/>
+                                    </svg>
+                                </div>
+
+                                <!-- Vista Final: Identidad de la Muestra Confirmada -->
+                                <div id="view-id-result" style="display:none;" class="nuclide-result-card">
+                                    <div class="nuclide-header">
+                                        <span class="nuclide-symbol">☢️ MUESTRA: Cs-132 (Cesio-132)</span>
+                                        <span class="nuclide-conf">ID 99.4%</span>
+                                    </div>
+                                    <div class="nuclide-meta">
+                                        <strong>Fotopico:</strong> 667.7 keV (97.6%) &nbsp;|&nbsp; <strong>T½:</strong> 6.48 días<br>
+                                        <strong>Clase:</strong> Emisor Gamma (Médico / Investigación) — <em>¡Fuente localizada!</em>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="poster-footer">
+        <strong>Vida Normal de un Estudiante de Física y Matemáticas</strong> • José Moisés Arias • Simulador de Detección e Identificación Radiológica
+    </footer>
+</div>
+
+<script>
+    // =========================================================
+    // LÓGICA DE SIMULACIÓN DE DETECCIÓN E IDENTIFICACIÓN (Cs-132)
+    // =========================================================
+    const arena = document.getElementById('topdown-arena');
+    const detectorGroup = document.getElementById('detector-handle');
+    const sensorHalo = document.getElementById('sensor-halo');
+    const topLed = document.getElementById('top-led');
+    const bezelLed = document.getElementById('bezel-led');
+    const hiddenSourceGroup = document.getElementById('hidden-source-group');
+    const searchTrail = document.getElementById('search-trail');
+
+    // Elementos de la pantalla identiFINDER
+    const lcdStatusBar = document.getElementById('lcd-status-bar');
+    const lcdModeText = document.getElementById('lcd-mode-text');
+    const lcdTrendBadge = document.getElementById('lcd-trend-badge');
+    const doseValEl = document.getElementById('dose-val');
+    const cpsValEl = document.getElementById('cps-val');
+    const dirArrowEl = document.getElementById('dir-arrow');
+    const dirHintEl = document.getElementById('dir-hint');
+    const doseBarEl = document.getElementById('dose-bar');
+    const gradientReadoutEl = document.getElementById('gradient-readout');
+    const sparklinePoly = document.getElementById('sparkline-poly');
+
+    const viewSearchHistory = document.getElementById('view-search-history');
+    const viewIdAnimation = document.getElementById('view-id-animation');
+    const viewIdResult = document.getElementById('view-id-result');
+    const idPctText = document.getElementById('id-pct-text');
+    const idProgressBar = document.getElementById('id-progress-bar');
+    const spectrumPath = document.getElementById('spectrum-path');
+    const btnTogglePeek = document.getElementById('btn-toggle-peek');
+
+    // Estado de la simulación
+    let detX = 65;
+    let detY = 195;
+    let sourceX = 330;
+    let sourceY = 70;
+    let isDragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    let maxDoseSeen = 0.11;
+    let prevDist = null;
+    let doseHistory = new Array(36).fill(0.11);
+    let trailPoints = [];
+
+    let idProgress = 0;       // 0 a 100
+    let isIdentified = false;
+    let peekEnabled = false;
+
+    const HOTSPOT_RADIUS = 38; // Distancia en px SVG para iniciar identificación
+
+    function placeRandomSource() {
+        // Genera coordenadas aleatorias dentro del recinto manteniendo distancia inicial
+        let candidateX, candidateY, distFromStart;
+        do {
+            candidateX = 50 + Math.random() * 340;
+            candidateY = 45 + Math.random() * 165;
+            distFromStart = Math.hypot(candidateX - detX, candidateY - detY);
+        } while (distFromStart < 175);
+
+        sourceX = candidateX;
+        sourceY = candidateY;
+        hiddenSourceGroup.setAttribute('transform', `translate(${sourceX.toFixed(1)}, ${sourceY.toFixed(1)})`);
+    }
+
+    function computeDoseRate(x, y) {
+        const r = Math.hypot(x - sourceX, y - sourceY);
+        // Ley del inverso del cuadrado suavizada en el núcleo + ligera fluctuación estadística
+        const background = 0.10 + (Math.random() - 0.5) * 0.015;
+        const sourceContribution = 42000 / (r * r + 1350);
+        return Math.max(0.08, background + sourceContribution);
+    }
+
+    function getDirectionSuggestion(dx, dy, dist) {
+        if (dist <= HOTSPOT_RADIUS) {
+            return { arrow: '🎯', text: '¡Sobre el punto caliente!' };
+        }
+        // Ángulo hacia la fuente en coordenadas SVG (y crece hacia abajo)
+        const angleDeg = Math.atan2(dy, dx) * 180 / Math.PI;
+        if (angleDeg >= -22.5 && angleDeg < 22.5) return { arrow: '➡️', text: 'Desplaza hacia el Este (→)' };
+        if (angleDeg >= 22.5 && angleDeg < 67.5) return { arrow: '↘️', text: 'Busca hacia el Sureste (↘)' };
+        if (angleDeg >= 67.5 && angleDeg < 112.5) return { arrow: '⬇️', text: 'Desplaza hacia el Sur (↓)' };
+        if (angleDeg >= 112.5 && angleDeg < 157.5) return { arrow: '↙️', text: 'Busca hacia el Suroeste (↙)' };
+        if (angleDeg >= 157.5 || angleDeg < -157.5) return { arrow: '⬅️', text: 'Desplaza hacia el Oeste (←)' };
+        if (angleDeg >= -157.5 && angleDeg < -112.5) return { arrow: '↖️', text: 'Busca hacia el Noroeste (↖)' };
+        if (angleDeg >= -112.5 && angleDeg < -67.5) return { arrow: '⬆️', text: 'Desplaza hacia el Norte (↑)' };
+        return { arrow: '↗️', text: 'Busca hacia el Noreste (↗)' };
+    }
+
+    function updateSparkline() {
+        const w = 360;
+        const h = 44;
+        const maxVal = Math.max(1.5, ...doseHistory);
+        const pts = doseHistory.map((val, idx) => {
+            const px = (idx / (doseHistory.length - 1)) * w;
+            const norm = Math.log10(1 + val * 3) / Math.log10(1 + maxVal * 3);
+            const py = (h - 5) - norm * (h - 10);
+            return `${px.toFixed(1)},${py.toFixed(1)}`;
+        }).join(' ');
+        sparklinePoly.setAttribute('points', pts);
+    }
+
+    function buildGammaSpectrumPath(progressPct) {
+        // Genera un espectro gamma realista de Cs-132 con fotopico en 667.7 keV (x = 240 de 360)
+        const scale = Math.max(0.15, progressPct / 100);
+        let d = 'M 0 40 ';
+        for (let x = 0; x <= 360; x += 4) {
+            // Continuo Compton por debajo de 480 keV (x < 175)
+            const compton = x < 175 ? (11 * (1 - x / 220)) : 1.5 * Math.exp(-(x - 175) / 80);
+            // Fotopico gaussiano centrado en x = 240 (667.7 keV)
+            const photopeak = 31 * Math.exp(-Math.pow(x - 240, 2) / (2 * 64));
+            // Pico secundario menor en x = 182 (~506 keV)
+            const minorPeak = 5.5 * Math.exp(-Math.pow(x - 182, 2) / (2 * 45));
+            const noise = (Math.random() - 0.5) * 1.4;
+            const y = Math.max(4, 40 - scale * (compton + photopeak + minorPeak) + noise);
+            d += `L ${x} ${y.toFixed(1)} `;
+        }
+        d += 'L 360 40 Z';
+        return d;
+    }
+
+    function refreshDetectorUI() {
+        const dx = sourceX - detX;
+        const dy = sourceY - detY;
+        const dist = Math.hypot(dx, dy);
+        const dose = computeDoseRate(detX, detY);
+
+        if (dose > maxDoseSeen) maxDoseSeen = dose;
+        const cps = Math.round(dose * 340);
+
+        doseValEl.textContent = dose.toFixed(2);
+        cpsValEl.textContent = `Conteo: ${cps} cps | Máx: ${maxDoseSeen.toFixed(2)}`;
+
+        // Barra logarítmica (0.1 a ~30 uSv/h)
+        const barPct = Math.min(100, Math.max(6, (Math.log10(dose * 10) / Math.log10(310)) * 100));
+        doseBarEl.style.width = `${barPct.toFixed(1)}%`;
+
+        // Sugerencia direccional
+        const dirInfo = getDirectionSuggestion(dx, dy, dist);
+        dirArrowEl.textContent = dirInfo.arrow;
+        dirHintEl.textContent = dirInfo.text;
+
+        // Tendencia respecto a la lectura anterior
+        if (prevDist !== null) {
+            const deltaDist = dist - prevDist;
+            if (Math.abs(deltaDist) < 0.4) {
+                lcdTrendBadge.textContent = '● ESTABLE';
+            } else if (deltaDist < 0) {
+                lcdTrendBadge.textContent = '▲ SUBIENDO (+)';
+            } else {
+                lcdTrendBadge.textContent = '▼ BAJANDO (-)';
+            }
+        }
+        prevDist = dist;
+
+        // Historial para sparkline
+        doseHistory.push(dose);
+        if (doseHistory.length > 36) doseHistory.shift();
+        updateSparkline();
+
+        // Actualizar colores según proximidad
+        if (isIdentified) {
+            lcdStatusBar.className = 'lcd-top-status identified';
+            lcdModeText.textContent = 'IDENTIFICACIÓN COMPLETADA';
+            topLed.setAttribute('fill', '#f43f5e');
+            bezelLed.style.background = '#f43f5e';
+            bezelLed.style.boxShadow = '0 0 8px #f43f5e';
+            sensorHalo.setAttribute('stroke', '#e11d48');
+            sensorHalo.setAttribute('fill', '#f43f5e');
+            hiddenSourceGroup.setAttribute('opacity', '1');
+        } else if (dist <= HOTSPOT_RADIUS) {
+            lcdStatusBar.className = 'lcd-top-status identifying';
+            lcdModeText.textContent = 'HOTSPOT • IDENTIFICANDO...';
+            topLed.setAttribute('fill', '#38bdf8');
+            bezelLed.style.background = '#38bdf8';
+            bezelLed.style.boxShadow = '0 0 8px #38bdf8';
+            sensorHalo.setAttribute('stroke', '#0284c7');
+            sensorHalo.setAttribute('fill', '#38bdf8');
+            gradientReadoutEl.textContent = 'Gradiente: MÁXIMO';
+        } else if (dose >= 0.28) {
+            lcdStatusBar.className = 'lcd-top-status alarm';
+            lcdModeText.textContent = 'ALARMA DOSIS • ACERCÁNDOSE';
+            topLed.setAttribute('fill', '#f59e0b');
+            bezelLed.style.background = '#f59e0b';
+            bezelLed.style.boxShadow = '0 0 8px #f59e0b';
+            sensorHalo.setAttribute('stroke', '#d97706');
+            sensorHalo.setAttribute('fill', '#f59e0b');
+            gradientReadoutEl.textContent = dose >= 1.2 ? 'Gradiente: ALTO' : 'Gradiente: MEDIO';
+        } else {
+            lcdStatusBar.className = 'lcd-top-status';
+            lcdModeText.textContent = 'MODO BÚSQUEDA • FONDO NORMAL';
+            topLed.setAttribute('fill', '#22c55e');
+            bezelLed.style.background = '#22c55e';
+            bezelLed.style.boxShadow = '0 0 6px #22c55e';
+            sensorHalo.setAttribute('stroke', '#0284c7');
+            sensorHalo.setAttribute('fill', '#38bdf8');
+            gradientReadoutEl.textContent = 'Gradiente: BAJO';
+        }
+    }
+
+    // Bucle continuo para tasa estadística en vivo y animación de identificación
+    setInterval(() => {
+        const dist = Math.hypot(sourceX - detX, sourceY - detY);
+
+        if (!isIdentified) {
+            if (dist <= HOTSPOT_RADIUS) {
+                // Avanza la adquisición espectrométrica
+                idProgress = Math.min(100, idProgress + 4.5);
+                viewSearchHistory.style.display = 'none';
+                viewIdAnimation.style.display = 'block';
+                viewIdResult.style.display = 'none';
+
+                idPctText.textContent = `${Math.round(idProgress)}%`;
+                idProgressBar.style.width = `${idProgress}%`;
+                spectrumPath.setAttribute('d', buildGammaSpectrumPath(idProgress));
+
+                if (idProgress >= 100) {
+                    isIdentified = true;
+                    viewIdAnimation.style.display = 'none';
+                    viewIdResult.style.display = 'block';
+                    hiddenSourceGroup.setAttribute('opacity', '1');
+                }
+            } else {
+                // Si se aleja antes de completar el 100%, regresa al modo búsqueda
+                if (idProgress > 0) {
+                    idProgress = Math.max(0, idProgress - 12);
+                }
+                if (idProgress === 0) {
+                    viewSearchHistory.style.display = 'block';
+                    viewIdAnimation.style.display = 'none';
+                    viewIdResult.style.display = 'none';
+                }
+            }
+        }
+
+        refreshDetectorUI();
+    }, 110);
+
+    // =========================================================
+    // ARRASTRE SUAVE CON MOUSE / POINTER EN COORDENADAS SVG
+    // =========================================================
+    function clientToSvgCoords(clientX, clientY) {
+        const pt = arena.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = arena.getScreenCTM();
+        if (!ctm) return { x: detX, y: detY };
+        return pt.matrixTransform(ctm.inverse());
+    }
+
+    detectorGroup.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        isDragging = true;
+        const svgPt = clientToSvgCoords(e.clientX, e.clientY);
+        dragOffsetX = detX - svgPt.x;
+        dragOffsetY = detY - svgPt.y;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const svgPt = clientToSvgCoords(e.clientX, e.clientY);
+        detX = Math.max(24, Math.min(416, svgPt.x + dragOffsetX));
+        detY = Math.max(28, Math.min(224, svgPt.y + dragOffsetY));
+
+        detectorGroup.setAttribute('transform', `translate(${detX.toFixed(1)}, ${detY.toFixed(1)})`);
+
+        // Registrar rastro de sondeo
+        trailPoints.push(`${detX.toFixed(0)},${detY.toFixed(0)}`);
+        if (trailPoints.length > 90) trailPoints.shift();
+        searchTrail.setAttribute('points', trailPoints.join(' '));
+
+        refreshDetectorUI();
+    });
+
+    window.addEventListener('pointerup', () => {
+        isDragging = false;
+    });
+
+    function togglePeek() {
+        peekEnabled = !peekEnabled;
+        if (peekEnabled || isIdentified) {
+            hiddenSourceGroup.setAttribute('opacity', '1');
+            btnTogglePeek.textContent = '🙈 Ocultar Fuente';
+        } else {
+            hiddenSourceGroup.setAttribute('opacity', '0');
+            btnTogglePeek.textContent = '👁️ Mostrar Fuente';
+        }
+    }
+
+    function resetSimulation() {
+        isIdentified = false;
+        idProgress = 0;
+        maxDoseSeen = 0.11;
+        prevDist = null;
+        doseHistory = new Array(36).fill(0.11);
+        trailPoints = [];
+        searchTrail.setAttribute('points', '');
+
+        detX = 65;
+        detY = 195;
+        detectorGroup.setAttribute('transform', `translate(${detX}, ${detY})`);
+
+        placeRandomSource();
+
+        if (!peekEnabled) {
+            hiddenSourceGroup.setAttribute('opacity', '0');
+        }
+
+        viewSearchHistory.style.display = 'block';
+        viewIdAnimation.style.display = 'none';
+        viewIdResult.style.display = 'none';
+        refreshDetectorUI();
+    }
+
+    // Inicializar al cargar
+    placeRandomSource();
+    refreshDetectorUI();
+
+    // =========================================================
+    // CALIBRACIÓN AUTOMÁTICA PARA IMPRESIÓN EN 1 HOJA A3
+    // =========================================================
+    function calibrarImpresionA3() {
+        const poster = document.querySelector('.poster-container');
+        if (!poster) return;
+        const anchoHoja = 1587;
+        const altoHoja = 1122;
+        const margen = 32;
+
+        poster.style.width = '1540px';
+        poster.style.transform = 'none';
+
+        const anchoReal = poster.scrollWidth;
+        const altoReal = poster.scrollHeight;
+        const escala = Math.min((anchoHoja - margen) / anchoReal, (altoHoja - margen) / altoReal);
+
+        const offsetX = (anchoHoja - anchoReal * escala) / 2;
+        const offsetY = (altoHoja - altoReal * escala) / 2;
+        poster.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${escala})`;
+    }
+
+    function restaurarVistaPantalla() {
+        const poster = document.querySelector('.poster-container');
+        if (!poster) return;
+        poster.style.width = '';
+        poster.style.transform = '';
+    }
+
+    window.addEventListener('beforeprint', calibrarImpresionA3);
+    window.addEventListener('afterprint', restaurarVistaPantalla);
+</script>
+
+</body>
+</html>
